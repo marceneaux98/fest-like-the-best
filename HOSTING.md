@@ -34,13 +34,11 @@ GitHub Pages is great for beta, but has a 100 GB/month soft bandwidth limit, fix
 
 ## 2. Long-Term Ownership & Security Checklist
 
-- **Dedicated Monday.com viewer token**:
-  1. Create a read-only viewer user in Monday.com with access **only** to the Programming Schedule and Artist boards (no access to payment/SSN boards or columns).
-  2. Copy that user's API token and save it in GitHub → Repository **Settings** → **Secrets and variables** → **Actions** → `MONDAY_TOKEN` (or run `gh secret set MONDAY_TOKEN`).
-  3. Revoke the personal token that was used during beta.
+- **Dedicated Monday.com API token (`MONDAY_TOKEN`)**:
+  - Monday restricts personal API tokens to paid Member/Admin seats (Viewers and Guests cannot create personal tokens). When ready to move off an Admin personal token, use either a non-admin Member seat that is not invited to private finance/SSN boards, or a Monday Developer App scoped strictly to `boards:read` + `assets:read` (with OAuth token refresh). Save the token in GitHub → Repository **Settings** → **Secrets and variables** → **Actions** → `MONDAY_TOKEN` (or run `gh secret set MONDAY_TOKEN`).
 - **Optional Reporting Panel write-back token (`MONDAY_PANEL_TOKEN`)**:
   - Used only by `tools/monday_panel_callback.py` to flip the **Report** status (`Report Created` / `Error`), update **Most Recent Report**, and post a summary Update on **Reporting Panel - Programming** (`5946082235`). Keeping it separate from `MONDAY_TOKEN` ensures the feed reader stays strictly read-only.
-- **GitHub Organization ownership**: Repository lives under `FestivalInternational/fest-like-the-best` (keep at least two org admins so access doesn't depend on one person).
+- **GitHub ownership**: Repository lives under `FestivalInternational/fest-like-the-best` (enforce 2FA on all accounts with Write access).
 
 ---
 

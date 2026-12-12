@@ -199,7 +199,7 @@ DEFAULT_FOCUS = [50, 30]
 
 
 def photo_candidates(c, ac, photo_keys):
-    """Every image in the photo columns, best first: Preferred Photo, then Re-sized, then Band Photo."""
+    """Every image in the configured photo columns, in priority order (Re-sized, then Preferred, then Band Photo)."""
     out = []
     for key in photo_keys:
         col = c.get(ac.get(key)) or {}

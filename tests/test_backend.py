@@ -48,9 +48,12 @@ class TestBuildFeedHelpers(unittest.TestCase):
             "c2": {"files": [{"asset_id": "12", "name": "mid.jpg"}]},
             "c3": {"files": [{"asset_id": "13", "name": "band.webp"}]},
         }
-        cands = build_feed.photo_candidates(cols, ac, ["photo_preferred", "photo_resized", "photo_band"])
-        self.assertEqual([c["asset"] for c in cands], ["11", "12", "13"])
-        self.assertEqual([c["column"] for c in cands], ["photo_preferred", "photo_resized", "photo_band"])
+        with open(os.path.join(ROOT, "feed.config.json"), encoding="utf-8") as f:
+            photo_cols = json.load(f)["photos"]["columns"]
+        self.assertEqual(photo_cols, ["photo_resized", "photo_preferred", "photo_band"])
+        cands = build_feed.photo_candidates(cols, ac, photo_cols)
+        self.assertEqual([c["asset"] for c in cands], ["12", "11", "13"])
+        self.assertEqual([c["column"] for c in cands], ["photo_resized", "photo_preferred", "photo_band"])
 
     def test_format_stage_name(self):
         opts = {
