@@ -115,7 +115,7 @@
   .print-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
 
   /* ---------- layout ---------- */
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; align-items: start; max-width: 1680px; margin-inline: auto; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; align-items: start; }
   .board { padding: 14px 16px 36px 20px; min-width: 0; }
 
   /* ---------- grid view ---------- */
@@ -124,11 +124,6 @@
     box-shadow: 0 1px 4px rgba(20, 22, 36, .07);
     max-height: calc(100vh - 190px); min-height: 360px;
   }
-  /* Days with 1-3 stages (Wednesday, Thursday): keep columns comfortably proportioned on wide/ultrawide monitors */
-  .grid-wrap.few-1 { max-width: 780px; }
-  .grid-wrap.few-2 { max-width: 1020px; }
-  .grid-wrap.few-3 { max-width: 1260px; }
-  .grid-wrap.few-1 .grid, .grid-wrap.few-2 .grid { min-width: 0; }
   .grid .corner { left: 0; z-index: 4; background: #f0f2f7; border-right: 1.5px solid #8a90a8; border-bottom: 4px solid #8a90a8; }
   .times { position: sticky; left: 0; z-index: 2; background: #f7f8fb; }
   .grid { display: grid; position: relative; min-width: 860px; }
@@ -276,11 +271,11 @@
   .set.has-photo.picked .photo-frame { border-bottom-color: rgba(255, 255, 255, .38); }
   .set.has-photo.picked .txt { background: var(--stage-ink); color: #fff; }
   .set.has-photo.picked .info-btn { background: rgba(255, 255, 255, .96); color: var(--stage-ink); box-shadow: 0 1px 5px rgba(0, 0, 0, .38); }
-  /* Wide columns (Wednesday 1-stage, Thursday 3-stage, ultrawides): flip card horizontal so photos stay sharp and proportional */
-  @container (min-width: 260px) {
+  /* Wide columns (Wednesday 1-stage, Thursday 3-stage, etc.): flip card horizontal so photos stay sharp and proportional */
+  @container (min-width: 340px) {
     .set.has-photo .body { flex-direction: row; align-items: stretch; }
     .set.has-photo .photo-frame {
-      flex: 0 0 clamp(128px, 32%, 210px); min-height: 0; height: 100%;
+      flex: 0 0 clamp(140px, 24%, 220px); min-height: 0; height: 100%;
       border-bottom: none; border-right: 1.5px solid color-mix(in srgb, var(--stage-ink) 26%, #d6d9e6);
     }
     .set.has-photo.picked .photo-frame { border-right-color: rgba(255, 255, 255, .38); }
@@ -801,8 +796,7 @@ FIL.ready(function () {
     var ppm = hourPx / 60, height = (t1 - t0) * ppm;
     var artistsReady = FIL.artist.ready();
 
-    var fewCls = stages.length <= 3 ? ' few-' + stages.length : '';
-    var h = '<div class="grid-wrap' + fewCls + '"><div class="grid" style="grid-template-columns: 58px repeat(' + stages.length + ', minmax(120px, 1fr))">';
+    var h = '<div class="grid-wrap"><div class="grid" style="grid-template-columns: 58px repeat(' + stages.length + ', minmax(120px, 1fr))">';
     h += '<div class="corner"></div>';
     stages.forEach(function (s) { h += '<div class="stage-head" style="--stage:' + s.color + ';--stage-ink:' + s.ink + '">' + esc(s.name) + '</div>'; });
 
