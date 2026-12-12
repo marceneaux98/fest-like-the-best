@@ -424,13 +424,25 @@ def web_photo(data, pil, max_side, max_bytes):
     return out
 
 
-def web_photo_webp(data, pil, max_side, max_bytes):
-    """Any image -> uncropped WebP bytes (preserving aspect ratio so CSS object-position can focus any frame)."""
+def web_photo_webp(data, pil, max_side, max_bytes, min_width=None):
+    """Any image -> uncropped WebP bytes (preserving aspect ratio so CSS object-position can focus any frame).
+
+    When min_width is set (for thumbnails), portrait photos keep at least min_width pixels across
+    (up to the source's natural width) instead of shrinking their width below card width.
+    """
     Image, _ = pil
-    im, icc = _prepare_rgb(data, pil, (max_side, max_side))
-    im.thumbnail((max_side, max_side), Image.LANCZOS)
+    im, icc = _prepare_rgb(data, pil, (max_side, max_side) if not min_width else None)
+    if min_width:
+        if im.width > min_width:
+            scale = float(min_width) / float(im.width)
+            nh = max(1, int(round(im.height * scale)))
+            im = im.resize((int(min_width), nh), Image.LANCZOS)
+        if im.height > max(max_side, 800):
+            im.thumbnail((max(max_side, 800), max(max_side, 800)), Image.LANCZOS)
+    else:
+        im.thumbnail((max_side, max_side), Image.LANCZOS)
     out = b""
-    for quality in (80, 74, 68, 62, 56, 50):
+    for quality in (86, 82, 78, 72, 66, 58):
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=quality, method=6, **({"icc_profile": icc} if icc else {}))
         out = buf.getvalue()
@@ -459,9 +471,9 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
     max_side = int(opts.get("max_side", 800))
     max_bytes = int(opts.get("max_kb", 150)) * 1024
     webp_w = int(opts.get("webp_width", max_side))
-    webp_max_bytes = int(opts.get("webp_max_kb", 100)) * 1024
-    thumb_w = int(opts.get("thumb_width", 360))
-    thumb_max_bytes = int(opts.get("thumb_max_kb", 24)) * 1024
+    webp_max_bytes = int(opts.get("webp_max_kb", 130)) * 1024
+    thumb_w = int(opts.get("thumb_width", 440))
+    thumb_max_bytes = int(opts.get("thumb_max_kb", 45)) * 1024
     default_focus = normalize_focus(opts.get("default_focus")) or list(DEFAULT_FOCUS)
     overrides = load_focus_overrides(cfg)
     pil = load_pillow()
@@ -477,11 +489,11 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
     def on_disk(entry, field="file"):
         return bool(entry.get(field)) and os.path.isfile(os.path.join(photo_dir, entry[field]))
 
-    def write_webp_from_bytes(aid, raw_bytes, max_px, limit_bytes, suffix=""):
+    def write_webp_from_bytes(aid, raw_bytes, max_px, limit_bytes, suffix="", min_width=None):
         if not pil:
             return None
         try:
-            wbytes = web_photo_webp(raw_bytes, pil, max_px, limit_bytes)
+            wbytes = web_photo_webp(raw_bytes, pil, max_px, limit_bytes, min_width=min_width)
             wname = "%s%s.webp" % (aid, suffix)
             with open(os.path.join(photo_dir, wname), "wb") as f:
                 f.write(wbytes)
@@ -539,7 +551,7 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
                             entry["webp"] = wname
                             entry["webp_uncropped"] = True
                     if need_thumb:
-                        tname = write_webp_from_bytes(aid, disk_bytes, thumb_w, thumb_max_bytes, "-thumb")
+                        tname = write_webp_from_bytes(aid, disk_bytes, thumb_w, thumb_max_bytes, "-thumb", min_width=thumb_w)
                         if tname:
                             entry["thumb"] = tname
                     if need_focus:
@@ -569,7 +581,7 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
                         bad.append(cand["asset"])
                         continue
                     wname = write_webp_from_bytes(aid, raw_source, webp_w, webp_max_bytes)
-                    tname = write_webp_from_bytes(aid, raw_source, thumb_w, thumb_max_bytes, "-thumb")
+                    tname = write_webp_from_bytes(aid, raw_source, thumb_w, thumb_max_bytes, "-thumb", min_width=thumb_w)
                     data = jpg_data
                 else:  # preview only: keep the original (stays on this machine)
                     name = "%s.%s" % (aid, cand["ext"])
@@ -638,9 +650,9 @@ def reprocess_local_photos(cfg, photo_dir=None, web_prefix="assets/artists/", ar
     """
     opts = cfg.get("photos", {})
     webp_w = int(opts.get("webp_width", opts.get("max_side", 800)))
-    webp_max_bytes = int(opts.get("webp_max_kb", 100)) * 1024
-    thumb_w = int(opts.get("thumb_width", 360))
-    thumb_max_bytes = int(opts.get("thumb_max_kb", 24)) * 1024
+    webp_max_bytes = int(opts.get("webp_max_kb", 130)) * 1024
+    thumb_w = int(opts.get("thumb_width", 440))
+    thumb_max_bytes = int(opts.get("thumb_max_kb", 45)) * 1024
     default_focus = normalize_focus(opts.get("default_focus")) or list(DEFAULT_FOCUS)
     overrides = load_focus_overrides(cfg)
     pil = load_pillow()
@@ -683,7 +695,7 @@ def reprocess_local_photos(cfg, photo_dir=None, web_prefix="assets/artists/", ar
             counts["webp"] += 1
 
             tname = "%s-thumb.webp" % aid
-            tbytes = web_photo_webp(raw, pil, thumb_w, thumb_max_bytes)
+            tbytes = web_photo_webp(raw, pil, thumb_w, thumb_max_bytes, min_width=thumb_w)
             with open(os.path.join(photo_dir, tname), "wb") as f:
                 f.write(tbytes)
             entry["thumb"] = tname

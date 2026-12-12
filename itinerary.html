@@ -21,9 +21,16 @@
   /* Colours, fonts and base styles come from brand.css */
   html, body { height: 100%; }
   body {
-    display: grid; grid-template-columns: minmax(480px, 1fr) minmax(320px, min(38vw, 480px)); grid-template-rows: auto minmax(0, 1fr); height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(480px, 820px) minmax(340px, min(38vw, 560px)) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
   }
-  aside { display: flex; flex-direction: column; min-height: 0; background: var(--bg); border-right: 1px solid var(--line); }
+  .brand-bar { grid-column: 1 / -1; }
+  aside {
+    grid-column: 2; display: flex; flex-direction: column; min-height: 0;
+    background: var(--bg); border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
 
   header { background: #fff; color: var(--ink); padding: 14px 24px 12px; border-bottom: 1px solid var(--line); }
   .header-in, .scroll-in, #shared > * { max-width: 820px; }
@@ -163,7 +170,7 @@
   .empty a { color: var(--purple); font-weight: 600; }
 
   #map { height: 100%; width: 100%; }
-  .map-wrap { position: relative; min-height: 0; min-width: 0; }
+  .map-wrap { grid-column: 3; position: relative; min-height: 0; min-width: 0; border-right: 1px solid var(--line); }
   .map-toggle {
     position: absolute; top: 12px; right: 12px; z-index: 1001; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     min-height: 44px; padding: 8px 16px 8px 12px; border: 1.5px solid var(--purple); border-radius: 6px; cursor: pointer;
@@ -172,9 +179,10 @@
   .map-toggle:hover { background: color-mix(in srgb, var(--purple) 8%, #fff); }
   .map-toggle:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
   .map-toggle svg { width: 20px; height: 20px; flex: none; }
-  /* Map hidden: My Day takes the full width and the Show map button sits cleanly at top-right */
-  body.map-off { grid-template-columns: minmax(0, 1fr) auto; }
+  /* Map hidden: My Day stays centered with the Show map button tucked neatly beside it */
+  body.map-off { grid-template-columns: minmax(0, 1fr) minmax(480px, 820px) auto minmax(0, 1fr); }
   body.map-off aside { border-right: none; }
+  body.map-off .map-wrap { border-right: none; }
   body.map-off #map { display: none; }
   body.map-off .map-toggle { position: static; margin: 14px 20px; background: var(--purple); color: #fff; box-shadow: none; }
   body.map-off .map-toggle:hover { background: color-mix(in srgb, var(--purple) 85%, #000); }
@@ -286,8 +294,8 @@
   @media (max-width: 860px) {
     /* Phone: logo bar, compact header, actual schedule content FIRST, then the map below */
     body, body.map-off { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
-    aside { display: contents; }
-    .brand-bar { order: 1; }
+    aside { display: contents; border: none; }
+    .brand-bar { order: 1; grid-column: auto; }
     header { order: 2; padding: 8px 14px 10px; }
     h1 { font-size: 1.35rem; }
     .top { gap: 7px 10px; }
@@ -305,7 +313,7 @@
     body:has(#timeline:empty) .map-wrap { display: none; }
     .alert { padding: 8px 11px; font-size: .82rem; margin-bottom: 8px; }
     .merch { padding: 9px 12px; margin-bottom: 8px; }
-    .map-wrap { order: 4; display: flex; flex-direction: column; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .map-wrap { order: 4; grid-column: auto; display: flex; flex-direction: column; border-top: 1px solid var(--line); border-right: none; padding-bottom: env(safe-area-inset-bottom); }
     #map { height: 32vh; min-height: 220px; }
     /* Embedded seamless phone mode: keep map compact and sized from host viewport height */
     .fil-embed-flow #map { height: clamp(220px, calc(var(--fltb-vh, 720px) * 0.34), 300px); }

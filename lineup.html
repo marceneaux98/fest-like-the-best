@@ -115,7 +115,7 @@
   .print-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
 
   /* ---------- layout ---------- */
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; align-items: start; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; align-items: start; max-width: 1680px; margin-inline: auto; }
   .board { padding: 14px 16px 36px 20px; min-width: 0; }
 
   /* ---------- grid view ---------- */
@@ -124,6 +124,11 @@
     box-shadow: 0 1px 4px rgba(20, 22, 36, .07);
     max-height: calc(100vh - 190px); min-height: 360px;
   }
+  /* Days with 1-3 stages (Wednesday, Thursday): keep columns comfortably proportioned on wide/ultrawide monitors */
+  .grid-wrap.few-1 { max-width: 780px; }
+  .grid-wrap.few-2 { max-width: 1020px; }
+  .grid-wrap.few-3 { max-width: 1260px; }
+  .grid-wrap.few-1 .grid, .grid-wrap.few-2 .grid { min-width: 0; }
   .grid .corner { left: 0; z-index: 4; background: #f0f2f7; border-right: 1.5px solid #8a90a8; border-bottom: 4px solid #8a90a8; }
   .times { position: sticky; left: 0; z-index: 2; background: #f7f8fb; }
   .grid { display: grid; position: relative; min-width: 860px; }
@@ -227,11 +232,14 @@
   /* 30-minute sets: stay text-only (no photo), room for two lines of name + origin at 168 px/hr */
   .set.short .when { min-height: 22px; padding-top: 3px; padding-bottom: 3px; }
   .set.short .set-cb { width: 13px; height: 13px; font-size: 9px; }
-  .set.short .info-btn { width: 22px; min-width: 22px; height: 22px; top: calc(var(--bar, 22px) - 3px); right: 2px; }
+  .set.short .info-btn { width: 22px; min-width: 22px; height: 22px; top: calc(var(--bar, 22px) + 4px); right: 4px; }
   .set.short .info-btn svg { width: 14px; height: 14px; }
   .set.short .body { padding: 4px 7px; }
   .set.short .act, .set.short.has-also .act { -webkit-line-clamp: 2; font-size: .79rem; }
   .set.short .also-days { display: none; }
+  @container (min-width: 165px) {
+    .set.short .info-btn { width: auto; padding: 0 8px 0 5px; }
+  }
 
   /* Desktop Grid photo cards (Option B Scaled): framed band photo above a crisp editorial text footer.
      Text never overlays the photo; Bio pill floats in the upper-right photo corner; picked flips footer solid stage-ink. */
@@ -268,6 +276,25 @@
   .set.has-photo.picked .photo-frame { border-bottom-color: rgba(255, 255, 255, .38); }
   .set.has-photo.picked .txt { background: var(--stage-ink); color: #fff; }
   .set.has-photo.picked .info-btn { background: rgba(255, 255, 255, .96); color: var(--stage-ink); box-shadow: 0 1px 5px rgba(0, 0, 0, .38); }
+  /* Wide columns (Wednesday 1-stage, Thursday 3-stage, ultrawides): flip card horizontal so photos stay sharp and proportional */
+  @container (min-width: 260px) {
+    .set.has-photo .body { flex-direction: row; align-items: stretch; }
+    .set.has-photo .photo-frame {
+      flex: 0 0 clamp(128px, 32%, 210px); min-height: 0; height: 100%;
+      border-bottom: none; border-right: 1.5px solid color-mix(in srgb, var(--stage-ink) 26%, #d6d9e6);
+    }
+    .set.has-photo.picked .photo-frame { border-right-color: rgba(255, 255, 255, .38); }
+    .set.has-photo .txt {
+      flex: 1 1 auto; min-width: 0; justify-content: center;
+      padding: 10px 72px 10px 14px; gap: 3px;
+    }
+    .set.has-photo .act { font-size: .95rem; -webkit-line-clamp: 3; }
+    .set.has-photo .origin { font-size: .8rem; }
+    .set.has-photo .also-days { font-size: .72rem; margin-top: 4px; padding-top: 4px; }
+    .set.has-photo .info-btn {
+      top: calc(var(--bar, 24px) + 8px); right: 8px; height: 24px; padding: 0 9px 0 6px; font-size: .72rem;
+    }
+  }
 
   /* ---------- list view ---------- */
   /* "Group by: Time | Stage" in the toolbar when List view is active */
@@ -774,7 +801,8 @@ FIL.ready(function () {
     var ppm = hourPx / 60, height = (t1 - t0) * ppm;
     var artistsReady = FIL.artist.ready();
 
-    var h = '<div class="grid-wrap"><div class="grid" style="grid-template-columns: 58px repeat(' + stages.length + ', minmax(120px, 1fr))">';
+    var fewCls = stages.length <= 3 ? ' few-' + stages.length : '';
+    var h = '<div class="grid-wrap' + fewCls + '"><div class="grid" style="grid-template-columns: 58px repeat(' + stages.length + ', minmax(120px, 1fr))">';
     h += '<div class="corner"></div>';
     stages.forEach(function (s) { h += '<div class="stage-head" style="--stage:' + s.color + ';--stage-ink:' + s.ink + '">' + esc(s.name) + '</div>'; });
 
@@ -808,8 +836,12 @@ FIL.ready(function () {
         var bodyHTML = textBits;
         if (ph) {
           var imgTag = '<img class="set-photo" src="' + esc(ph.jpg) + '" alt="" loading="lazy" decoding="async" style="--fx:' + ph.fx + '%;--fy:' + ph.fy + '%">';
+          var srcSet = (ph.thumb && ph.webp)
+            ? esc(ph.thumb) + ' 440w, ' + esc(ph.webp) + ' 800w'
+            : esc(ph.thumb || ph.webp);
+          var sizesAttr = (ph.thumb && ph.webp) ? ' sizes="(min-width: 1400px) 260px, 190px"' : '';
           var pic = (ph.thumb || ph.webp)
-            ? '<picture><source srcset="' + esc(ph.thumb || ph.webp) + '" type="image/webp">' + imgTag + '</picture>'
+            ? '<picture><source srcset="' + srcSet + '"' + sizesAttr + ' type="image/webp">' + imgTag + '</picture>'
             : imgTag;
           bodyHTML = '<span class="photo-frame">' + pic + '</span><span class="txt">' + textBits + '</span>';
         }
