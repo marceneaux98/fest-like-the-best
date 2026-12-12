@@ -431,3 +431,43 @@ test('sponsored stage names render across pages without clipping or matrix overf
     els.filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent));
   expect(thClipped, 'no classic print stage header clips').toEqual([]);
 });
+
+// Desktop 7-stage Grid shows framed artist photos with focal points (while 30-min sets stay text-only and
+// mobile List view stays photo-free so mobile bandwidth is untouched); Artist Bio applies focal points everywhere.
+test('desktop grid photo cards with focal points; mobile list stays photo-free', async ({ page, request, baseURL }) => {
+  const schedule = await (await request.get(baseURL + '/data/schedule.json')).json();
+  const sat = schedule.days.find((d) => d.weekday === 'Saturday');
+  const errors = [];
+  page.on('pageerror', (err) => errors.push('pageerror: ' + err.message));
+
+  const phone = (page.viewportSize()?.width || 1000) < 760;
+  await page.goto('/lineup.html?day=' + sat.date);
+
+  if (phone) {
+    // Phones stay in clean List view with zero grid thumbnails rendered on the schedule
+    await expect(page.locator('#view .card').first()).toBeVisible();
+    await expect(page.locator('#view .set-photo')).toHaveCount(0);
+    // Artist Bio sheet still shows the photo with focal point CSS custom properties
+    await page.locator('#view .card .info-btn').first().click();
+    await expect(page.locator('.artist-sheet')).toBeVisible();
+    const bioStyle = await page.locator('.artist-sheet .as-photo').first().getAttribute('style');
+    expect(bioStyle || '', 'Bio photo carries focal point variables').toMatch(/--fx:\d+%;--fy:\d+%/);
+  } else {
+    // Desktop Grid hydrates framed photos on sets > 35 min while keeping 30-min .short sets text-only
+    const photoCards = page.locator('#view .set.has-photo');
+    await expect(photoCards.first()).toBeVisible();
+    expect(await photoCards.count(), 'Saturday grid renders band photos').toBeGreaterThan(10);
+    await expect(page.locator('#view .set.short .photo-frame')).toHaveCount(0);
+
+    const firstImg = photoCards.first().locator('.set-photo');
+    const fxStyle = await firstImg.getAttribute('style');
+    expect(fxStyle || '', 'Grid photo carries focal point variables').toMatch(/--fx:\d+%;--fy:\d+%/);
+
+    // Clicking Bio opens the artist sheet with focal point variables applied
+    await photoCards.first().locator('.info-btn').click();
+    await expect(page.locator('.artist-sheet')).toBeVisible();
+    const bioStyle = await page.locator('.artist-sheet .as-photo').first().getAttribute('style');
+    expect(bioStyle || '', 'Bio photo carries focal point variables').toMatch(/--fx:\d+%;--fy:\d+%/);
+  }
+  expect(errors, 'no JS errors').toEqual([]);
+});

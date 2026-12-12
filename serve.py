@@ -4,8 +4,10 @@ Usage:  python serve.py            (then open http://localhost:8765/ ; python3 o
         python serve.py 9000       (different port)
 
 Dev helper: a page served from here may POST to /__save/<name>.svg, .json or .png and the body is
-written to assets/<name> (used by tools/pdf2svg.html, tools/poster-routes.html, tools/og-image.html).
-Only .svg/.json/.png, only into assets/, only with the X-FLTB-Save header (so other websites can't trigger it),
+written to assets/<name> (used by tools/pdf2svg.html, tools/poster-routes.html, tools/og-image.html),
+or POST to /__save-data/photo-focus.json (used by tools/photo-focus.html, which writes
+data/photo-focus.json and updates artist focus coordinates in data/artists.json).
+Only allowlisted names, only with the X-FLTB-Save header (so other websites can't trigger it),
 and the server only ever listens on 127.0.0.1.
 """
 import functools
@@ -56,9 +58,104 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
                     pass
         super().do_GET()
 
+    def _save_photo_focus(self, data):
+        try:
+            doc = json.loads(data.decode("utf-8"))
+        except ValueError:
+            self.send_error(400, "not json")
+            return
+        if not isinstance(doc, dict) or not isinstance(doc.get("overrides"), dict):
+            self.send_error(400, "expected {overrides: {...}}")
+            return
+        clean = {}
+        for aid, val in sorted(doc["overrides"].items()):
+            if not re.match(r"^[A-Za-z0-9_.-]{1,64}$", str(aid)) or not isinstance(val, dict):
+                self.send_error(400, "invalid override entry")
+                return
+            f = val.get("focus")
+            if not isinstance(f, list) or len(f) != 2:
+                self.send_error(400, "invalid focus")
+                return
+            try:
+                fx = max(0, min(100, int(round(float(f[0])))))
+                fy = max(0, min(100, int(round(float(f[1])))))
+            except (TypeError, ValueError):
+                self.send_error(400, "invalid focus numbers")
+                return
+            entry = {"focus": [fx, fy]}
+            asset = str(val.get("asset") or "").strip()
+            if asset and re.match(r"^[A-Za-z0-9_.-]{1,64}$", asset):
+                entry["asset"] = asset
+            clean[str(aid)] = entry
+        out_doc = {
+            "_about": "Manual artist photo focal points [x%, y%] set via tools/photo-focus.html. Overrides auto face detection while an artist's Monday asset ID is unchanged.",
+            "overrides": clean,
+        }
+        focus_path = os.path.join(HERE, "data", "photo-focus.json")
+        os.makedirs(os.path.dirname(focus_path), exist_ok=True)
+        with open(focus_path, "w", encoding="utf-8") as f:
+            json.dump(out_doc, f, indent=1, sort_keys=True)
+            f.write("\n")
+
+        # Also patch data/artists.json right away so refreshing lineup.html reflects changes immediately.
+        updated = 0
+        artists_path = os.path.join(HERE, "data", "artists.json")
+        sources_path = os.path.join(HERE, "assets", "artists", "sources.json")
+        default_focus = [50, 30]
+        try:
+            with open(os.path.join(HERE, "feed.config.json"), encoding="utf-8") as f:
+                df = (json.load(f).get("photos") or {}).get("default_focus")
+                if isinstance(df, list) and len(df) == 2:
+                    default_focus = [int(round(float(df[0]))), int(round(float(df[1])))]
+        except (OSError, ValueError, TypeError):
+            pass
+        if os.path.isfile(artists_path):
+            try:
+                with open(artists_path, encoding="utf-8") as f:
+                    arts_doc = json.load(f)
+                try:
+                    with open(sources_path, encoding="utf-8") as f:
+                        sources = json.load(f)
+                except (OSError, ValueError):
+                    sources = {}
+                for aid, a in (arts_doc.get("artists") or {}).items():
+                    if not a.get("photo"):
+                        continue
+                    src_entry = sources.get(aid) or {}
+                    cur_asset = str(src_entry.get("asset") or "")
+                    ov = clean.get(aid)
+                    if ov and (not ov.get("asset") or not cur_asset or ov["asset"] == cur_asset):
+                        a["focus"], a["focus_src"] = list(ov["focus"]), "manual"
+                    elif isinstance(src_entry.get("auto_focus"), list) and src_entry.get("auto_focus_kind") == "face":
+                        a["focus"], a["focus_src"] = list(src_entry["auto_focus"]), "face"
+                    else:
+                        a["focus"], a["focus_src"] = list(default_focus), "default"
+                    updated += 1
+                with open(artists_path, "w", encoding="utf-8") as f:
+                    json.dump(arts_doc, f, indent=1, ensure_ascii=False)
+                    f.write("\n")
+            except (OSError, ValueError):
+                pass
+        body = ("saved data/photo-focus.json (%d override(s), updated %d artists)" % (len(clean), updated)).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_POST(self):
+        if self.headers.get("X-FLTB-Save") != "1":
+            self.send_error(404)
+            return
+        if self.path == "/__save-data/photo-focus.json":
+            length = int(self.headers.get("Content-Length") or 0)
+            if not 0 < length <= SAVE_MAX:
+                self.send_error(413)
+                return
+            self._save_photo_focus(self.rfile.read(length))
+            return
         name = self.path[len("/__save/"):] if self.path.startswith("/__save/") else ""
-        if not (SAVE_NAME.match(name) or SAVE_MAP.match(name)) or self.headers.get("X-FLTB-Save") != "1":
+        if not (SAVE_NAME.match(name) or SAVE_MAP.match(name)):
             self.send_error(404)
             return
         length = int(self.headers.get("Content-Length") or 0)

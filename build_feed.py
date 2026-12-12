@@ -193,7 +193,9 @@ def hhmm(col):
 PHOTO_EXTS = {"jpg", "jpeg", "png", "webp", "tif", "tiff"}
 MAX_DOWNLOAD = 150 * 1024 * 1024      # print-quality band photos can be huge; anything bigger is skipped
 MANIFEST = "sources.json"
-PHOTO_FILE = re.compile(r"^\d+\.(jpe?g|png|webp|tiff?)$")
+PHOTO_FILE = re.compile(r"^\d+(?:-thumb)?\.(jpe?g|png|webp|tiff?)$")
+YUNET_MODEL = os.path.join(HERE, "tools", "models", "face_detection_yunet_2023mar.onnx")
+DEFAULT_FOCUS = [50, 30]
 
 
 def photo_candidates(c, ac, photo_keys):
@@ -215,6 +217,174 @@ def load_pillow():
         return Image, ImageOps
     except ImportError:
         return None
+
+
+def load_opencv():
+    try:
+        import cv2  # noqa: F401  (optional: auto face focal-point detection in GitHub Actions)
+        import numpy as np  # noqa: F401
+        try:
+            cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_SILENT)
+        except Exception:
+            pass
+        return cv2, np
+    except ImportError:
+        return None
+
+
+_YUNET_CACHE = {}
+
+
+def _get_yunet(cv2, dw, dh):
+    if not (os.path.isfile(YUNET_MODEL) and hasattr(cv2, "FaceDetectorYN")):
+        return None
+    det = _YUNET_CACHE.get(YUNET_MODEL)
+    if det is None:
+        det = cv2.FaceDetectorYN.create(YUNET_MODEL, "", (dw, dh), 0.45, 0.3, 50)
+        _YUNET_CACHE[YUNET_MODEL] = det
+    else:
+        det.setInputSize((dw, dh))
+    return det
+
+
+def normalize_focus(val):
+    """Validate and normalize a [x%, y%] focal point to integer percentages in [0, 100], or None."""
+    if not isinstance(val, (list, tuple)) or len(val) != 2:
+        return None
+    try:
+        x = int(round(float(val[0])))
+        y = int(round(float(val[1])))
+    except (TypeError, ValueError):
+        return None
+    return [max(0, min(100, x)), max(0, min(100, y))]
+
+
+def load_focus_overrides(cfg):
+    """Read manual focal-point overrides from data/photo-focus.json (set via tools/photo-focus.html)."""
+    rel = (cfg.get("photos") or {}).get("focus_overrides") or "data/photo-focus.json"
+    path = os.path.join(HERE, *rel.split("/"))
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    raw = doc.get("overrides") if isinstance(doc, dict) else None
+    return raw if isinstance(raw, dict) else {}
+
+
+def resolve_focus(aid, asset, entry, overrides, default_focus):
+    """Return ([x%, y%], source) where source is 'manual', 'face', or 'default'.
+
+    Manual overrides win while an artist's Monday asset ID matches (or has no asset pinned). If the
+    artist uploads a new photo in Monday, auto face detection takes over until reviewed again.
+    """
+    ov = overrides.get(str(aid)) if isinstance(overrides, dict) else None
+    if isinstance(ov, dict):
+        ov_focus = normalize_focus(ov.get("focus"))
+        ov_asset = str(ov.get("asset") or "").strip()
+        cur_asset = str(asset or "").strip()
+        if ov_focus and (not ov_asset or not cur_asset or ov_asset == cur_asset):
+            return ov_focus, "manual"
+    auto = normalize_focus((entry or {}).get("auto_focus"))
+    if auto and (entry or {}).get("auto_focus_kind") == "face":
+        return auto, "face"
+    return list(default_focus), "default"
+
+
+def detect_photo_focus(raw_bytes, pil=None, ocv=None):
+    """Detect artist/band face focal point as ([x%, y%], kind, face_count).
+
+    Uses OpenCV YuNet (tools/models/face_detection_yunet_2023mar.onnx) when available, falling back
+    to OpenCV's built-in Haar cascade, or (None, 'default', 0) when OpenCV is not installed.
+    Multi-member bands use an area-and-confidence weighted eye-line centroid so heads stay framed.
+    """
+    if not ocv:
+        return None, "default", 0
+    cv2, np = ocv
+    try:
+        if pil:
+            im, _ = _prepare_rgb(raw_bytes, pil, (800, 800))
+            im.thumbnail((800, 800), pil[0].LANCZOS)
+            bgr = np.ascontiguousarray(np.array(im)[:, :, ::-1])
+        else:
+            arr = np.frombuffer(raw_bytes, dtype=np.uint8)
+            bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+            if bgr is None:
+                return None, "default", 0
+            h0, w0 = bgr.shape[:2]
+            if max(h0, w0) > 800:
+                s = 800.0 / max(h0, w0)
+                bgr = cv2.resize(bgr, (max(1, int(round(w0 * s))), max(1, int(round(h0 * s)))))
+    except Exception:
+        return None, "default", 0
+
+    dh, dw = bgr.shape[:2]
+    if dw < 24 or dh < 24:
+        return None, "default", 0
+    img_area = float(dw * dh)
+    faces = []  # list of (fx, fy, area, score)
+
+    det = _get_yunet(cv2, dw, dh)
+    if det is not None:
+        try:
+            _, raw_faces = det.detect(bgr)
+            if raw_faces is not None and len(raw_faces):
+                parsed = []
+                for row in raw_faces:
+                    x, y, w, h = float(row[0]), float(row[1]), float(row[2]), float(row[3])
+                    score = float(row[14])
+                    area = max(0.0, w * h)
+                    if w <= 0 or h <= 0 or area / img_area < 0.0004:
+                        continue
+                    # Ignore half-clipped background/edge faces touching the left/right frame edge
+                    if x <= dw * 0.015 or (x + w) >= dw * 0.985:
+                        continue
+                    fx = x + 0.5 * w
+                    # Eye landmarks (right eye: row[4:6], left eye: row[6:8]) anchor cleanly on the eye line.
+                    rey, ley = float(row[5]), float(row[7])
+                    if y <= rey <= y + h and y <= ley <= y + h:
+                        fy = 0.5 * (rey + ley)
+                    else:
+                        fy = y + 0.36 * h
+                    parsed.append((fx, fy, area, score))
+                strong = [f for f in parsed if f[3] >= 0.6]
+                faces = strong if strong else parsed
+        except Exception:
+            faces = []
+
+    if not faces and hasattr(cv2, "data") and hasattr(cv2.data, "haarcascades"):
+        try:
+            cascade_path = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+            if os.path.isfile(cascade_path):
+                gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+                cc = cv2.CascadeClassifier(cascade_path)
+                rects = cc.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(28, 28))
+                for (x, y, w, h) in rects:
+                    area = float(w * h)
+                    if area / img_area >= 0.003:
+                        faces.append((x + 0.5 * w, y + 0.36 * h, area, 0.8))
+        except Exception:
+            faces = []
+
+    if not faces:
+        return None, "default", 0
+
+    # Ignore tiny background crowd faces (< 15% of the primary foreground face area)
+    max_area = max(f[2] for f in faces)
+    kept = [f for f in faces if f[2] >= max_area * 0.15]
+    total_w = 0.0
+    sum_x = 0.0
+    sum_y = 0.0
+    for fx, fy, area, score in kept:
+        wt = (area ** 0.75) * score
+        total_w += wt
+        sum_x += fx * wt
+        sum_y += fy * wt
+    if total_w <= 0:
+        return None, "default", 0
+    cx = max(5, min(95, int(round((sum_x / total_w) / dw * 100.0))))
+    cy = max(5, min(95, int(round((sum_y / total_w) / dh * 100.0))))
+    return [cx, cy], "face", len(kept)
 
 
 def _prepare_rgb(data, pil, draft_size=None):
@@ -254,20 +424,15 @@ def web_photo(data, pil, max_side, max_bytes):
     return out
 
 
-def web_photo_webp(data, pil, width, aspect, focus, max_bytes):
-    """Any image -> landscape-cropped WebP bytes matching the artist sheet frame (default 3:2, top-centre 50%/30%)."""
-    Image, ImageOps = pil
-    im, icc = _prepare_rgb(data, pil)
-    aw, ah = aspect[0], aspect[1]
-    # Fit inside the source without upscaling beyond its natural width/height.
-    tw = min(int(width), im.width, int(round(im.height * aw / ah)))
-    tw = max(tw, 1)
-    th = max(int(round(tw * ah / aw)), 1)
-    cropped = ImageOps.fit(im, (tw, th), Image.LANCZOS, centering=(float(focus[0]), float(focus[1])))
+def web_photo_webp(data, pil, max_side, max_bytes):
+    """Any image -> uncropped WebP bytes (preserving aspect ratio so CSS object-position can focus any frame)."""
+    Image, _ = pil
+    im, icc = _prepare_rgb(data, pil, (max_side, max_side))
+    im.thumbnail((max_side, max_side), Image.LANCZOS)
     out = b""
     for quality in (80, 74, 68, 62, 56, 50):
         buf = io.BytesIO()
-        cropped.save(buf, "WEBP", quality=quality, method=6, **({"icc_profile": icc} if icc else {}))
+        im.save(buf, "WEBP", quality=quality, method=6, **({"icc_profile": icc} if icc else {}))
         out = buf.getvalue()
         if len(out) <= max_bytes:
             break
@@ -294,10 +459,13 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
     max_side = int(opts.get("max_side", 800))
     max_bytes = int(opts.get("max_kb", 150)) * 1024
     webp_w = int(opts.get("webp_width", max_side))
-    webp_aspect = opts.get("webp_aspect") or [3, 2]
-    webp_focus = opts.get("webp_focus") or [0.5, 0.3]
     webp_max_bytes = int(opts.get("webp_max_kb", 100)) * 1024
+    thumb_w = int(opts.get("thumb_width", 360))
+    thumb_max_bytes = int(opts.get("thumb_max_kb", 24)) * 1024
+    default_focus = normalize_focus(opts.get("default_focus")) or list(DEFAULT_FOCUS)
+    overrides = load_focus_overrides(cfg)
     pil = load_pillow()
+    ocv = load_opencv()
     os.makedirs(photo_dir, exist_ok=True)
     man_path = os.path.join(photo_dir, MANIFEST)
     try:
@@ -309,17 +477,17 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
     def on_disk(entry, field="file"):
         return bool(entry.get(field)) and os.path.isfile(os.path.join(photo_dir, entry[field]))
 
-    def write_webp_from_bytes(aid, raw_bytes):
+    def write_webp_from_bytes(aid, raw_bytes, max_px, limit_bytes, suffix=""):
         if not pil:
             return None
         try:
-            wbytes = web_photo_webp(raw_bytes, pil, webp_w, webp_aspect, webp_focus, webp_max_bytes)
-            wname = "%s.webp" % aid
+            wbytes = web_photo_webp(raw_bytes, pil, max_px, limit_bytes)
+            wname = "%s%s.webp" % (aid, suffix)
             with open(os.path.join(photo_dir, wname), "wb") as f:
                 f.write(wbytes)
             return wname
         except Exception as e:
-            warnings.append("WebP crop for artist %s failed (%s); using JPEG fallback" % (aid, type(e).__name__))
+            warnings.append("WebP encode for artist %s%s failed (%s); keeping fallback" % (aid, suffix, type(e).__name__))
             return None
 
     def usable(aid, cands):
@@ -356,15 +524,30 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
         entry = None
         if aid not in todo:
             if on_disk(old) and old.get("asset") in in_monday:
-                entry = {k: old[k] for k in ("asset", "column", "file") if k in old}
-                if on_disk(old, "webp"):
-                    entry["webp"] = old["webp"]
-                elif pil:
-                    # Backfill cropped WebP from the kept original JPEG without re-downloading from Monday.
+                keep_keys = ("asset", "column", "file", "webp", "webp_uncropped", "thumb",
+                             "auto_focus", "auto_focus_kind", "faces")
+                entry = {k: old[k] for k in keep_keys if k in old}
+                need_webp = pil and (not on_disk(entry, "webp") or not entry.get("webp_uncropped"))
+                need_thumb = pil and not on_disk(entry, "thumb")
+                need_focus = ocv and "auto_focus_kind" not in entry
+                if need_webp or need_thumb or need_focus:
                     with open(os.path.join(photo_dir, old["file"]), "rb") as f:
-                        wname = write_webp_from_bytes(aid, f.read())
-                    if wname:
-                        entry["webp"] = wname
+                        disk_bytes = f.read()
+                    if need_webp:
+                        wname = write_webp_from_bytes(aid, disk_bytes, webp_w, webp_max_bytes)
+                        if wname:
+                            entry["webp"] = wname
+                            entry["webp_uncropped"] = True
+                    if need_thumb:
+                        tname = write_webp_from_bytes(aid, disk_bytes, thumb_w, thumb_max_bytes, "-thumb")
+                        if tname:
+                            entry["thumb"] = tname
+                    if need_focus:
+                        af, akind, nfaces = detect_photo_focus(disk_bytes, pil, ocv)
+                        if af:
+                            entry["auto_focus"] = af
+                        entry["auto_focus_kind"] = akind
+                        entry["faces"] = nfaces
         else:
             for cand in todo[aid]:
                 url = urls.get(cand["asset"])
@@ -375,7 +558,8 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
                 except Exception as e:
                     warnings.append("Photo for %s (%s) could not be downloaded: %s" % (a["name"], cand["column"], e))
                     continue
-                wname = None
+                wname, tname = None, None
+                raw_source = data
                 if pil:
                     try:
                         jpg_data, name = web_photo(data, pil, max_side, max_bytes), "%s.jpg" % aid
@@ -384,7 +568,8 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
                                         "photo column" % (a["name"], cand["column"], cand["ext"], type(e).__name__))
                         bad.append(cand["asset"])
                         continue
-                    wname = write_webp_from_bytes(aid, data)
+                    wname = write_webp_from_bytes(aid, raw_source, webp_w, webp_max_bytes)
+                    tname = write_webp_from_bytes(aid, raw_source, thumb_w, thumb_max_bytes, "-thumb")
                     data = jpg_data
                 else:  # preview only: keep the original (stays on this machine)
                     name = "%s.%s" % (aid, cand["ext"])
@@ -393,10 +578,21 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
                 entry = {"asset": cand["asset"], "column": cand["column"], "file": name}
                 if wname:
                     entry["webp"] = wname
+                    entry["webp_uncropped"] = True
+                if tname:
+                    entry["thumb"] = tname
+                if ocv:
+                    af, akind, nfaces = detect_photo_focus(raw_source, pil, ocv)
+                    if af:
+                        entry["auto_focus"] = af
+                    entry["auto_focus_kind"] = akind
+                    entry["faces"] = nfaces
                 fetched += 1
                 break
             if entry is None and on_disk(old):
-                entry, failed = {k: old[k] for k in ("asset", "column", "file", "webp") if k in old}, failed + 1
+                keep_keys = ("asset", "column", "file", "webp", "webp_uncropped", "thumb",
+                             "auto_focus", "auto_focus_kind", "faces")
+                entry, failed = {k: old[k] for k in keep_keys if k in old}, failed + 1
         record = dict(entry or {})
         if bad:
             record["unreadable"] = sorted(set(bad))
@@ -408,15 +604,19 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
             a["photo"] = web_prefix + entry["file"] + ver
             if entry.get("webp") and on_disk(entry, "webp"):
                 a["photo_webp"] = web_prefix + entry["webp"] + ver
+            if entry.get("thumb") and on_disk(entry, "thumb"):
+                a["photo_thumb"] = web_prefix + entry["thumb"] + ver
+            focus, focus_src = resolve_focus(aid, asset, entry, overrides, default_focus)
+            a["focus"] = focus
+            a["focus_src"] = focus_src
         else:
             warnings.append("No photo yet: %s" % a["name"])
 
     keep = set()
     for e in new_manifest.values():
-        if e.get("file"):
-            keep.add(e["file"])
-        if e.get("webp"):
-            keep.add(e["webp"])
+        for field in ("file", "webp", "thumb"):
+            if e.get(field):
+                keep.add(e[field])
     removed = 0
     for name in os.listdir(photo_dir):
         if PHOTO_FILE.match(name) and name not in keep:
@@ -429,6 +629,100 @@ def sync_photos(m, cfg, artists, photo_dir, web_prefix, publish, warnings):
     return "Photos: %d artists have one (%d downloaded, %d unchanged%s), %d removed." % (
         artists_with_photo, fetched, artists_with_photo - fetched - failed,
         ", %d kept from last time after a failed download" % failed if failed else "", removed)
+
+
+def reprocess_local_photos(cfg, photo_dir=None, web_prefix="assets/artists/", artists_path=None):
+    """Offline photo processor (no Monday token needed): regenerates uncropped WebPs and grid
+    thumbnails from the JPEGs already in assets/artists/, runs auto face detection (when OpenCV is
+    installed), and applies manual focal overrides from data/photo-focus.json to data/artists.json.
+    """
+    opts = cfg.get("photos", {})
+    webp_w = int(opts.get("webp_width", opts.get("max_side", 800)))
+    webp_max_bytes = int(opts.get("webp_max_kb", 100)) * 1024
+    thumb_w = int(opts.get("thumb_width", 360))
+    thumb_max_bytes = int(opts.get("thumb_max_kb", 24)) * 1024
+    default_focus = normalize_focus(opts.get("default_focus")) or list(DEFAULT_FOCUS)
+    overrides = load_focus_overrides(cfg)
+    pil = load_pillow()
+    ocv = load_opencv()
+
+    photo_dir = photo_dir or os.path.join(HERE, "assets", "artists")
+    artists_path = artists_path or os.path.join(HERE, "data", "artists.json")
+    man_path = os.path.join(photo_dir, MANIFEST)
+
+    with open(artists_path, encoding="utf-8") as f:
+        artists_doc = json.load(f)
+    try:
+        with open(man_path, encoding="utf-8") as f:
+            manifest = json.load(f)
+    except (OSError, ValueError):
+        manifest = {}
+
+    artists = artists_doc.get("artists") or {}
+    counts = {"total": 0, "webp": 0, "thumb": 0, "face": 0, "manual": 0, "default": 0}
+    thumb_bytes = []
+
+    for aid in sorted(artists):
+        a = artists[aid]
+        entry = manifest.get(aid)
+        if not entry or not entry.get("file"):
+            continue
+        src_path = os.path.join(photo_dir, entry["file"])
+        if not os.path.isfile(src_path):
+            continue
+        counts["total"] += 1
+        with open(src_path, "rb") as f:
+            raw = f.read()
+
+        if pil:
+            wname = "%s.webp" % aid
+            with open(os.path.join(photo_dir, wname), "wb") as f:
+                f.write(web_photo_webp(raw, pil, webp_w, webp_max_bytes))
+            entry["webp"] = wname
+            entry["webp_uncropped"] = True
+            counts["webp"] += 1
+
+            tname = "%s-thumb.webp" % aid
+            tbytes = web_photo_webp(raw, pil, thumb_w, thumb_max_bytes)
+            with open(os.path.join(photo_dir, tname), "wb") as f:
+                f.write(tbytes)
+            entry["thumb"] = tname
+            counts["thumb"] += 1
+            thumb_bytes.append(len(tbytes))
+
+        if ocv:
+            af, akind, nfaces = detect_photo_focus(raw, pil, ocv)
+            if af:
+                entry["auto_focus"] = af
+            else:
+                entry.pop("auto_focus", None)
+            entry["auto_focus_kind"] = akind
+            entry["faces"] = nfaces
+
+        asset = str(entry.get("asset") or "")
+        ver = "?v=%s" % asset if re.match(r"^[A-Za-z0-9_.-]+$", asset) else ""
+        a["photo"] = web_prefix + entry["file"] + ver
+        if entry.get("webp") and os.path.isfile(os.path.join(photo_dir, entry["webp"])):
+            a["photo_webp"] = web_prefix + entry["webp"] + ver
+        if entry.get("thumb") and os.path.isfile(os.path.join(photo_dir, entry["thumb"])):
+            a["photo_thumb"] = web_prefix + entry["thumb"] + ver
+        focus, focus_src = resolve_focus(aid, asset, entry, overrides, default_focus)
+        a["focus"] = focus
+        a["focus_src"] = focus_src
+        counts[focus_src] += 1
+
+    with open(man_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=1, sort_keys=True)
+        f.write("\n")
+    with open(artists_path, "w", encoding="utf-8") as f:
+        json.dump(artists_doc, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    avg_kb = (sum(thumb_bytes) / len(thumb_bytes) / 1024.0) if thumb_bytes else 0.0
+    print(
+        "Reprocessed %d photos (webp: %d, thumbs: %d avg %.1f KB | focus -> %d face, %d manual, %d default/review)."
+        % (counts["total"], counts["webp"], counts["thumb"], avg_kb, counts["face"], counts["manual"], counts["default"])
+    )
+    return counts
 
 
 def format_stage_name(raw, opts=None):
@@ -665,6 +959,7 @@ def main():
     ap.add_argument("--edition", help="key under 'editions' in feed.config.json (or 'default')")
     ap.add_argument("--publish", action="store_true", help="write the public files in data/ (gated by public_from)")
     ap.add_argument("--check", action="store_true", help="dry-run validation only (does not download photos or write files)")
+    ap.add_argument("--reprocess-photos", action="store_true", help="offline: rebuild uncropped WebPs, grid thumbnails, and face focal points from existing assets/artists/ JPEGs")
     ap.add_argument("--summary-json", help="optional path to write a JSON run summary (errors, warnings, counts)")
     args = ap.parse_args()
 
@@ -673,6 +968,9 @@ def main():
 
     with open(os.path.join(HERE, "feed.config.json"), encoding="utf-8") as f:
         cfg = json.load(f)
+    if args.reprocess_photos:
+        reprocess_local_photos(cfg)
+        return 0
     edition = cfg["default_edition"] if (not args.edition or args.edition == "default") else args.edition
     if edition not in cfg["editions"]:
         raise SystemExit("Unknown edition %r. Known: %s" % (edition, ", ".join(cfg["editions"])))

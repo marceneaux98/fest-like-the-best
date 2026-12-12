@@ -11,6 +11,9 @@
 //                               Pages hide the .lbl text where there is no room; the icon and aria-label stay.
 //   FIL.artist.open(id)   show the sheet for a performance id
 //   FIL.artist.refresh()  update the open sheet after the plan changed (pages call it after redrawing)
+//   FIL.artist.load()     fetch data/artists.json once (shared by Bio sheet and desktop Grid photos)
+//   FIL.artist.ready()    true once data/artists.json has loaded
+//   FIL.artist.photo(p)   { thumb, webp, jpg, fx, fy } for performance p once loaded, else null
 //
 // Any element with data-info="<performance id>" opens the sheet when clicked, so pages only add the
 // attribute (button() does). Closing puts keyboard focus back on that element without scrolling.
@@ -85,13 +88,39 @@
   function placeholder(name) {
     return '<div class="as-photo as-ph" aria-hidden="true"><span>' + esc(initials(name)) + '</span></div>';
   }
+  function focusOf(a) {
+    var f = a && Array.isArray(a.focus) && a.focus.length === 2 ? a.focus : null;
+    var fx = f ? Number(f[0]) : 50, fy = f ? Number(f[1]) : 30;
+    if (!isFinite(fx) || fx < 0 || fx > 100) fx = 50;
+    if (!isFinite(fy) || fy < 0 || fy > 100) fy = 30;
+    return [Math.round(fx), Math.round(fy)];
+  }
+  function photoOf(p) {
+    if (!artists || !p || !p.artists || !p.artists.length) return null;
+    for (var i = 0; i < p.artists.length; i++) {
+      var a = artists[p.artists[i]];
+      if (a && PHOTO_PATH.test(a.photo || '')) {
+        var f = focusOf(a);
+        return {
+          jpg: a.photo,
+          webp: PHOTO_PATH.test(a.photo_webp || '') ? a.photo_webp : '',
+          thumb: PHOTO_PATH.test(a.photo_thumb || '') ? a.photo_thumb : '',
+          fx: f[0],
+          fy: f[1]
+        };
+      }
+    }
+    return null;
+  }
   function photoHTML(a, name) {
     if (a && PHOTO_PATH.test(a.photo || '')) {
+      var f = focusOf(a);
+      var st = ' style="--fx:' + f[0] + '%;--fy:' + f[1] + '%"';
       var img = '<img src="' + esc(a.photo) + '" alt="' + esc(T('art_photo_alt', { name: a.name || name })) + '" decoding="async">';
       if (PHOTO_PATH.test(a.photo_webp || '')) {
-        return '<div class="as-photo"><picture><source srcset="' + esc(a.photo_webp) + '" type="image/webp">' + img + '</picture></div>';
+        return '<div class="as-photo"' + st + '><picture><source srcset="' + esc(a.photo_webp) + '" type="image/webp">' + img + '</picture></div>';
       }
-      return '<div class="as-photo">' + img + '</div>';
+      return '<div class="as-photo"' + st + '>' + img + '</div>';
     }
     return placeholder(name);
   }
@@ -251,5 +280,9 @@
     open(b.getAttribute('data-info'));
   });
 
-  FIL.artist = { setup: setup, has: has, button: button, open: open, refresh: refresh, icon: ICON.info };
+  FIL.artist = {
+    setup: setup, has: has, button: button, open: open, refresh: refresh,
+    load: load, ready: function () { return artists !== null; }, photo: photoOf,
+    icon: ICON.info
+  };
 })();
