@@ -54,10 +54,12 @@
     "max_side": 800,
     "max_kb": 150,
     "webp_width": 800,
-    "webp_aspect": [3, 2],
-    "webp_focus": [0.5, 0.3],
     "webp_max_kb": 100,
-    "_note": "Artist photos: the first image found in these file columns, in this order (Preferred Photo, Re-sized Band Photo, Band Photo), is downloaded, saved as an uncropped JPEG (<id>.jpg, max_side px / max_kb) plus a landscape-cropped WebP (<id>.webp, matching the 3:2 top-centre artist sheet frame) in assets/artists/ (preview builds: data/preview/artists/, never committed). Unchanged photos are not downloaded again."
+    "thumb_width": 360,
+    "thumb_max_kb": 24,
+    "default_focus": [50, 30],
+    "focus_overrides": "data/photo-focus.json",
+    "_note": "Artist photos: the first image found in these file columns, in this order (Preferred Photo, Re-sized Band Photo, Band Photo), is downloaded and saved in assets/artists/ as an uncropped JPEG (<id>.jpg), uncropped WebP (<id>.webp), and lightweight desktop grid thumbnail (<id>-thumb.webp). Focal points (x%, y%) come from manual overrides in data/photo-focus.json (while the Monday asset ID is unchanged), else auto face detection, else default_focus. Preview builds write to data/preview/artists/ (never committed)."
   },
 
   "stage_ids": {

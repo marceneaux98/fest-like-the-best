@@ -1,0 +1,4 @@
+{
+ "_about": "Manual artist photo focal points [x%, y%] set via tools/photo-focus.html. Overrides auto face detection while an artist's Monday asset ID is unchanged.",
+ "overrides": {}
+}

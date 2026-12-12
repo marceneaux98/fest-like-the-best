@@ -102,9 +102,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Pillow (resizes the artist photos)
+      - name: Install Pillow and OpenCV (resizes artist photos and detects face focal points)
         if: ${{ inputs.mode == 'publish' }}
-        run: python -m pip install --disable-pip-version-check pillow
+        run: python -m pip install --disable-pip-version-check pillow opencv-python-headless
 
       - name: Build or validate the feed from Monday
         id: feed

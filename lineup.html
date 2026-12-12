@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   /* Colours, fonts and base styles come from brand.css */
-  :root { --hour: 128px; }           /* grid height of one hour: a 30-minute set has room for time, name and "Also" */
+  :root { --hour: 168px; }           /* grid height of one hour: room for band photo cards on desktop and full names on 30-min sets */
   body { min-height: 100vh; }
 
   /* ---------- header ---------- */
@@ -115,8 +115,8 @@
   .print-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
 
   /* ---------- layout ---------- */
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0; align-items: start; }
-  .board { padding: 16px 24px 40px; min-width: 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; align-items: start; }
+  .board { padding: 14px 16px 36px 20px; min-width: 0; }
 
   /* ---------- grid view ---------- */
   .grid-wrap {
@@ -126,7 +126,7 @@
   }
   .grid .corner { left: 0; z-index: 4; background: #f0f2f7; border-right: 1.5px solid #8a90a8; border-bottom: 4px solid #8a90a8; }
   .times { position: sticky; left: 0; z-index: 2; background: #f7f8fb; }
-  .grid { display: grid; position: relative; min-width: 880px; }
+  .grid { display: grid; position: relative; min-width: 860px; }
   /* Column heads filled with each stage's poster colour (the "ink" shade, so white text passes WCAG AA) */
   .grid .corner, .grid .stage-head {
     position: sticky; top: 0; z-index: 3; border-bottom: 1px solid #8a90a8;
@@ -224,14 +224,50 @@
   .set.picked .info-btn { box-shadow: none; }
   .set.conflict { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--danger); }
   .set.dim { opacity: .28; }
-  /* 30-minute sets: time bar + one line of name */
-  .set.short .when { min-height: 20px; padding-top: 2px; padding-bottom: 2px; }
-  .set.short .set-cb { width: 12px; height: 12px; font-size: 9px; }
-  .set.short .info-btn { width: 22px; min-width: 22px; height: 22px; top: calc(var(--bar, 20px) - 3px); right: 1px; }
+  /* 30-minute sets: stay text-only (no photo), room for two lines of name + origin at 168 px/hr */
+  .set.short .when { min-height: 22px; padding-top: 3px; padding-bottom: 3px; }
+  .set.short .set-cb { width: 13px; height: 13px; font-size: 9px; }
+  .set.short .info-btn { width: 22px; min-width: 22px; height: 22px; top: calc(var(--bar, 22px) - 3px); right: 2px; }
   .set.short .info-btn svg { width: 14px; height: 14px; }
-  .set.short .body { padding-top: 1px; padding-bottom: 1px; }
-  .set.short .act, .set.short.has-also .act { -webkit-line-clamp: 1; font-size: .8rem; }
-  .set.short .origin, .set.short .also-days { display: none; }
+  .set.short .body { padding: 4px 7px; }
+  .set.short .act, .set.short.has-also .act { -webkit-line-clamp: 2; font-size: .79rem; }
+  .set.short .also-days { display: none; }
+
+  /* Desktop Grid photo cards (Option B Scaled): framed band photo above a crisp editorial text footer.
+     Text never overlays the photo; Bio pill floats in the upper-right photo corner; picked flips footer solid stage-ink. */
+  .set.has-photo .body { padding: 0; gap: 0; }
+  .set.has-photo .photo-frame {
+    position: relative; flex: 1 1 56%; min-height: 44px; overflow: hidden;
+    background: color-mix(in srgb, var(--stage) 16%, #1a1c26);
+    border-bottom: 1.5px solid color-mix(in srgb, var(--stage-ink) 26%, #d6d9e6);
+  }
+  .set.has-photo .photo-frame picture { display: block; width: 100%; height: 100%; }
+  .set.has-photo .set-photo {
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; object-position: var(--fx, 50%) var(--fy, 30%);
+  }
+  .set.has-photo .txt {
+    flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px;
+    padding: 5px 8px 6px; overflow: hidden;
+  }
+  .set.has-photo.has-bio .act::before { display: none; content: none; }
+  .set.has-photo .act { font-size: .82rem; font-weight: 700; line-height: 1.18; -webkit-line-clamp: 2; }
+  .set.has-photo .origin { font-size: .72rem; }
+  .set.has-photo .also-days {
+    font-size: .66rem; margin-top: 2px; padding-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .set.has-photo .info-btn {
+    top: calc(var(--bar, 24px) + 5px); right: 5px;
+    height: 22px; min-width: 22px; width: auto; padding: 0 7px 0 4px;
+    background: rgba(255, 255, 255, .94); color: var(--stage-ink);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .38); font-size: .68rem;
+  }
+  .set.has-photo .info-btn .lbl { display: inline; }
+  .set.has-photo .info-btn svg { width: 13px; height: 13px; }
+  .set.has-photo.picked .photo-frame { border-bottom-color: rgba(255, 255, 255, .38); }
+  .set.has-photo.picked .txt { background: var(--stage-ink); color: #fff; }
+  .set.has-photo.picked .info-btn { background: rgba(255, 255, 255, .96); color: var(--stage-ink); box-shadow: 0 1px 5px rgba(0, 0, 0, .38); }
 
   /* ---------- list view ---------- */
   /* "Group by: Time | Stage" in the toolbar when List view is active */
@@ -297,8 +333,8 @@
 
   /* ---------- picks panel ---------- */
   .panel {
-    position: sticky; top: 66px; margin: 16px 24px 24px 0; background: #fff; border: 1.5px solid #b4b9cc;
-    border-radius: 6px; padding: 16px; max-height: calc(100vh - 90px); overflow-y: auto;
+    position: sticky; top: 66px; margin: 14px 16px 24px 0; background: #fff; border: 1.5px solid #b4b9cc;
+    border-radius: 6px; padding: 14px; max-height: calc(100vh - 90px); overflow-y: auto;
     box-shadow: 0 1px 4px rgba(20, 22, 36, .07);
   }
   .panel h2 { margin: 0; font-size: 1rem; color: var(--blue-ink); }
@@ -720,15 +756,25 @@ FIL.ready(function () {
     document.getElementById('legend').innerHTML = (!dayPerfs.length || mode === 'list') ? '' : key;
   }
 
+  var gridPhotoReq = false;
+  function ensureGridPhotos() {
+    if (gridPhotoReq || FIL.artist.ready()) return;
+    gridPhotoReq = true;
+    FIL.artist.load().then(function () {
+      if (FIL.artist.ready() && activeView() === 'grid' && !state.q) render();
+    });
+  }
+
   function renderGrid(dayPerfs) {
     var stages = STAGES.filter(function (s) { return dayPerfs.some(function (p) { return p.stage === s.id; }); });
     if (!dayPerfs.length) { view.innerHTML = '<div class="empty">' + esc(T('lu_empty_day')) + '</div>'; return; }
     var t0 = Math.floor(Math.min.apply(null, dayPerfs.map(function (p) { return p.s; })) / 60) * 60;
     var t1 = Math.ceil(Math.max.apply(null, dayPerfs.map(function (p) { return p.e; })) / 60) * 60;
-    var hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour')) || 96;
+    var hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour')) || 168;
     var ppm = hourPx / 60, height = (t1 - t0) * ppm;
+    var artistsReady = FIL.artist.ready();
 
-    var h = '<div class="grid-wrap"><div class="grid" style="grid-template-columns: 64px repeat(' + stages.length + ', minmax(116px, 1fr))">';
+    var h = '<div class="grid-wrap"><div class="grid" style="grid-template-columns: 58px repeat(' + stages.length + ', minmax(120px, 1fr))">';
     h += '<div class="corner"></div>';
     stages.forEach(function (s) { h += '<div class="stage-head" style="--stage:' + s.color + ';--stage-ink:' + s.ink + '">' + esc(s.name) + '</div>'; });
 
@@ -740,10 +786,13 @@ FIL.ready(function () {
       h += '<div class="col" style="--stage:' + s.color + ';height:' + height + 'px">';
       for (var t = t0; t < t1; t += 30) h += '<div class="hourline' + (t % 60 ? ' half' : '') + '" style="top:' + (t - t0) * ppm + 'px"></div>';
       dayPerfs.filter(function (p) { return p.stage === s.id; }).forEach(function (p) {
-        var top = (p.s - t0) * ppm, ht = Math.max(40, (p.e - p.s) * ppm - 3);
+        var dur = p.e - p.s;
+        var top = (p.s - t0) * ppm, ht = Math.max(48, dur * ppm - 3);
         var on = picks.has(p.id), twins = on ? [] : pickedTwins(p);
-        var cls = 'set' + (on ? ' picked' : '') + (FIL.artist.has(p) ? ' has-bio' : '') + (twins.length ? ' twin' : '') + (otherShows(p).length ? ' has-also' : '') + (conflictsOf(p).length ? ' conflict' : '') +
-          (matches(p) ? '' : ' dim') + (ht < 48 ? ' short' : ht < 90 ? ' compact' : '');
+        var ph = (dur > 35 && artistsReady) ? FIL.artist.photo(p) : null;
+        var cls = 'set' + (on ? ' picked' : '') + (ph ? ' has-photo' : '') + (FIL.artist.has(p) ? ' has-bio' : '') +
+          (twins.length ? ' twin' : '') + (otherShows(p).length ? ' has-also' : '') + (conflictsOf(p).length ? ' conflict' : '') +
+          (matches(p) ? '' : ' dim') + (dur <= 35 ? ' short' : dur <= 50 ? ' compact' : '');
         var others = otherShows(p);
         var tip = p.act + (p.origin ? ' (' + p.origin + ')' : '') + ' · ' + fmtRange(p) + (p.note ? '\n' + p.note : '') +
           (others.length ? '\n' + T('lu_also', { list: others.map(function (q) { return (picks.has(q.id) ? '✓ ' : '') + when(q); }).join('; ') }) : '');
@@ -754,18 +803,27 @@ FIL.ready(function () {
               return ((picks.has(q.id) ? '✓ ' : '') + I18N.weekdayShort(q.date) + ' ' + tight(fmt(q.s))).replace(/ /g, ' ');
             }).join(' · ') })) + '</span>'
           : '';
+        var textBits = '<span class="act">' + esc(p.act) + '</span>' +
+          (p.origin ? '<span class="origin">' + esc(p.origin) + '</span>' : '') + alsoLine;
+        var bodyHTML = textBits;
+        if (ph) {
+          var imgTag = '<img class="set-photo" src="' + esc(ph.jpg) + '" alt="" loading="lazy" decoding="async" style="--fx:' + ph.fx + '%;--fy:' + ph.fy + '%">';
+          var pic = (ph.thumb || ph.webp)
+            ? '<picture><source srcset="' + esc(ph.thumb || ph.webp) + '" type="image/webp">' + imgTag + '</picture>'
+            : imgTag;
+          bodyHTML = '<span class="photo-frame">' + pic + '</span><span class="txt">' + textBits + '</span>';
+        }
         h += '<div class="' + cls + '" style="--stage:' + s.color + ';--stage-ink:' + s.ink + ';top:' + (top + 1) + 'px;height:' + ht + 'px">' +
           '<button type="button" class="set-hit" data-id="' + p.id + '" aria-pressed="' + on + '" title="' + esc(tip) + '">' +
           // no-break spaces: if a long time must wrap ("11:45 AM–12:45 PM"), it breaks only at the dash
           '<span class="when"><span class="set-cb" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="when-txt">' + esc(tight(fmtRange(p))).replace(/ /g, '&nbsp;') + '</span></span><span class="body">' +
-          '<span class="act">' + esc(p.act) + '</span>' +
-          (p.origin ? '<span class="origin">' + esc(p.origin) + '</span>' : '') +
-          alsoLine + '</span></button>' + FIL.artist.button(p) + '</div>';
+          bodyHTML + '</span></button>' + FIL.artist.button(p) + '</div>';
       });
       h += '</div>';
     });
     view.innerHTML = h + '</div></div>';
     fitSets();
+    if (!artistsReady) ensureGridPhotos();
   }
 
   // Names, "Also" lists and translations vary in length, so after drawing, a block that is too full
@@ -844,9 +902,10 @@ FIL.ready(function () {
     }
 
     // Phase 4: Info-button clearance — read all rects before applying paddingRight writes
+    // (Photo cards float the Bio pill inside .photo-frame above .txt, so text needs no right clearance.)
     var pads = [];
     sets.forEach(function (s) {
-      if (!s.btn) return;
+      if (!s.btn || s.set.classList.contains('has-photo')) return;
       var bottom = s.btn.getBoundingClientRect().bottom, room = s.btn.offsetWidth + 4 + 'px';
       s.b.querySelectorAll('.origin, .also-days').forEach(function (el) {
         if (el.getBoundingClientRect().top < bottom - 1) pads.push([el, room]);
@@ -1077,6 +1136,15 @@ FIL.ready(function () {
     if (state.q) { setQuery(''); searchIn.value = ''; setSearchOpen(false); }
     render();
   });
+  view.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || !img.classList || !img.classList.contains('set-photo')) return;
+    var set = img.closest('.set.has-photo');
+    if (!set) return;
+    var frame = set.querySelector('.photo-frame');
+    if (frame) frame.remove();
+    set.classList.remove('has-photo');
+  }, true);
   view.addEventListener('click', function (e) {
     if (e.target.closest('[data-clear-search]')) { clearSearch(true); return; }
     var b = e.target.closest('[data-id]'); if (b) toggle(b.dataset.id);

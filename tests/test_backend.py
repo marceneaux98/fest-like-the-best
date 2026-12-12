@@ -252,14 +252,40 @@ class TestBuildFeedBuild(unittest.TestCase):
                 f.write(b"fake-jpg")
             with open(os.path.join(tmp, "999.webp"), "wb") as f:
                 f.write(b"fake-webp")
+            with open(os.path.join(tmp, "999-thumb.webp"), "wb") as f:
+                f.write(b"fake-thumb")
             with open(os.path.join(tmp, "sources.json"), "w", encoding="utf-8") as f:
-                json.dump({"999": {"asset": "3012923781", "column": "photo_preferred", "file": "999.jpg", "webp": "999.webp"}}, f)
+                json.dump({
+                    "999": {
+                        "asset": "3012923781", "column": "photo_preferred",
+                        "file": "999.jpg", "webp": "999.webp", "webp_uncropped": True,
+                        "thumb": "999-thumb.webp", "auto_focus": [42, 22], "auto_focus_kind": "face", "faces": 1,
+                    }
+                }, f)
             artists = {"999": {"name": "Test Band", "_photos": [{"asset": "3012923781", "column": "photo_preferred", "ext": "jpg"}]}}
             warnings = []
             build_feed.sync_photos(build_feed.Monday("fake"), cfg, artists, tmp, "assets/artists/", True, warnings)
         self.assertEqual(artists["999"]["photo"], "assets/artists/999.jpg?v=3012923781")
         self.assertEqual(artists["999"]["photo_webp"], "assets/artists/999.webp?v=3012923781")
+        self.assertEqual(artists["999"]["photo_thumb"], "assets/artists/999-thumb.webp?v=3012923781")
+        self.assertEqual(artists["999"]["focus"], [42, 22])
+        self.assertEqual(artists["999"]["focus_src"], "face")
         self.assertEqual(warnings, [])
+
+    def test_resolve_focus_priority_and_asset_invalidation(self):
+        entry = {"auto_focus": [64, 52], "auto_focus_kind": "face"}
+        overrides = {
+            "1": {"focus": [30, 20], "asset": "a1"},
+            "2": {"focus": [75, 40]},
+        }
+        # Matching asset uses manual override
+        self.assertEqual(build_feed.resolve_focus("1", "a1", entry, overrides, [50, 30]), ([30, 20], "manual"))
+        # New photo asset invalidates stale override and falls back to auto face detection
+        self.assertEqual(build_feed.resolve_focus("1", "a2", entry, overrides, [50, 30]), ([64, 52], "face"))
+        # Override without pinned asset still applies
+        self.assertEqual(build_feed.resolve_focus("2", "any", entry, overrides, [50, 30]), ([75, 40], "manual"))
+        # No override and no detected face falls back to default focus
+        self.assertEqual(build_feed.resolve_focus("3", "a3", {"auto_focus_kind": "default"}, overrides, [50, 30]), ([50, 30], "default"))
 
     def test_check_mode_validates_without_writing_data_or_downloading(self):
         cfg = self._sample_cfg()

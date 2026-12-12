@@ -1,374 +1,842 @@
 {
  "12164503074": {
   "asset": "3012923781",
+  "auto_focus": [
+   49,
+   19
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164503074.jpg",
-  "webp": "12164503074.webp"
+  "thumb": "12164503074-thumb.webp",
+  "webp": "12164503074.webp",
+  "webp_uncropped": true
  },
  "12164518541": {
   "asset": "3012924516",
+  "auto_focus": [
+   51,
+   32
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 3,
   "file": "12164518541.jpg",
-  "webp": "12164518541.webp"
+  "thumb": "12164518541-thumb.webp",
+  "webp": "12164518541.webp",
+  "webp_uncropped": true
  },
  "12164518543": {
   "asset": "3012924664",
+  "auto_focus": [
+   52,
+   40
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 3,
   "file": "12164518543.jpg",
-  "webp": "12164518543.webp"
+  "thumb": "12164518543-thumb.webp",
+  "webp": "12164518543.webp",
+  "webp_uncropped": true
  },
  "12164518563": {
   "asset": "3012924560",
+  "auto_focus": [
+   50,
+   23
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 2,
   "file": "12164518563.jpg",
-  "webp": "12164518563.webp"
+  "thumb": "12164518563-thumb.webp",
+  "webp": "12164518563.webp",
+  "webp_uncropped": true
  },
  "12164518626": {
   "asset": "3012924841",
+  "auto_focus": [
+   52,
+   35
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164518626.jpg",
-  "webp": "12164518626.webp"
+  "thumb": "12164518626-thumb.webp",
+  "webp": "12164518626.webp",
+  "webp_uncropped": true
  },
  "12164518810": {
   "asset": "3012923630",
+  "auto_focus": [
+   55,
+   30
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164518810.jpg",
-  "webp": "12164518810.webp"
+  "thumb": "12164518810-thumb.webp",
+  "webp": "12164518810.webp",
+  "webp_uncropped": true
  },
  "12164518843": {
   "asset": "3012924910",
+  "auto_focus": [
+   69,
+   33
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164518843.jpg",
-  "webp": "12164518843.webp"
+  "thumb": "12164518843-thumb.webp",
+  "webp": "12164518843.webp",
+  "webp_uncropped": true
  },
  "12164519844": {
   "asset": "3012924952",
+  "auto_focus": [
+   49,
+   38
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 7,
   "file": "12164519844.jpg",
-  "webp": "12164519844.webp"
+  "thumb": "12164519844-thumb.webp",
+  "webp": "12164519844.webp",
+  "webp_uncropped": true
  },
  "12164519927": {
   "asset": "3012924262",
+  "auto_focus": [
+   49,
+   28
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164519927.jpg",
-  "webp": "12164519927.webp"
+  "thumb": "12164519927-thumb.webp",
+  "webp": "12164519927.webp",
+  "webp_uncropped": true
  },
  "12164519929": {
   "asset": "3012924461",
+  "auto_focus": [
+   50,
+   47
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 16,
   "file": "12164519929.jpg",
-  "webp": "12164519929.webp"
+  "thumb": "12164519929-thumb.webp",
+  "webp": "12164519929.webp",
+  "webp_uncropped": true
  },
  "12164519996": {
   "asset": "3012923594",
+  "auto_focus": [
+   41,
+   25
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 2,
   "file": "12164519996.jpg",
-  "webp": "12164519996.webp"
+  "thumb": "12164519996-thumb.webp",
+  "webp": "12164519996.webp",
+  "webp_uncropped": true
  },
  "12164520006": {
   "asset": "3012924771",
+  "auto_focus": [
+   42,
+   32
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164520006.jpg",
-  "webp": "12164520006.webp"
+  "thumb": "12164520006-thumb.webp",
+  "webp": "12164520006.webp",
+  "webp_uncropped": true
  },
  "12164527057": {
   "asset": "3012923608",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164527057.jpg",
-  "webp": "12164527057.webp"
+  "thumb": "12164527057-thumb.webp",
+  "webp": "12164527057.webp",
+  "webp_uncropped": true
  },
  "12164527131": {
   "asset": "3012924227",
+  "auto_focus": [
+   43,
+   23
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164527131.jpg",
-  "webp": "12164527131.webp"
+  "thumb": "12164527131-thumb.webp",
+  "webp": "12164527131.webp",
+  "webp_uncropped": true
  },
  "12164533548": {
   "asset": "3012924374",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164533548.jpg",
-  "webp": "12164533548.webp"
+  "thumb": "12164533548-thumb.webp",
+  "webp": "12164533548.webp",
+  "webp_uncropped": true
  },
  "12164533550": {
   "asset": "3012924438",
+  "auto_focus": [
+   50,
+   32
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164533550.jpg",
-  "webp": "12164533550.webp"
+  "thumb": "12164533550-thumb.webp",
+  "webp": "12164533550.webp",
+  "webp_uncropped": true
  },
  "12164533656": {
   "asset": "3012924231",
+  "auto_focus": [
+   41,
+   21
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164533656.jpg",
-  "webp": "12164533656.webp"
+  "thumb": "12164533656-thumb.webp",
+  "webp": "12164533656.webp",
+  "webp_uncropped": true
  },
  "12164533657": {
   "asset": "3012924268",
+  "auto_focus": [
+   51,
+   30
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 2,
   "file": "12164533657.jpg",
-  "webp": "12164533657.webp"
+  "thumb": "12164533657-thumb.webp",
+  "webp": "12164533657.webp",
+  "webp_uncropped": true
  },
  "12164533663": {
   "asset": "3012924565",
+  "auto_focus": [
+   60,
+   33
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 4,
   "file": "12164533663.jpg",
-  "webp": "12164533663.webp"
+  "thumb": "12164533663-thumb.webp",
+  "webp": "12164533663.webp",
+  "webp_uncropped": true
  },
  "12164533715": {
   "asset": "3012924527",
+  "auto_focus": [
+   48,
+   24
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 6,
   "file": "12164533715.jpg",
-  "webp": "12164533715.webp"
+  "thumb": "12164533715-thumb.webp",
+  "webp": "12164533715.webp",
+  "webp_uncropped": true
  },
  "12164533746": {
   "asset": "3012924178",
+  "auto_focus": [
+   53,
+   29
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 3,
   "file": "12164533746.jpg",
-  "webp": "12164533746.webp"
+  "thumb": "12164533746-thumb.webp",
+  "webp": "12164533746.webp",
+  "webp_uncropped": true
  },
  "12164533790": {
   "asset": "3012924611",
+  "auto_focus": [
+   70,
+   50
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 3,
   "file": "12164533790.jpg",
-  "webp": "12164533790.webp"
+  "thumb": "12164533790-thumb.webp",
+  "webp": "12164533790.webp",
+  "webp_uncropped": true
  },
  "12164539211": {
   "asset": "3012924395",
+  "auto_focus": [
+   64,
+   52
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164539211.jpg",
-  "webp": "12164539211.webp"
+  "thumb": "12164539211-thumb.webp",
+  "webp": "12164539211.webp",
+  "webp_uncropped": true
  },
  "12164539221": {
   "asset": "3012923891",
+  "auto_focus": [
+   53,
+   18
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164539221.jpg",
-  "webp": "12164539221.webp"
+  "thumb": "12164539221-thumb.webp",
+  "webp": "12164539221.webp",
+  "webp_uncropped": true
  },
  "12164539222": {
   "asset": "3012924139",
+  "auto_focus": [
+   43,
+   35
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 6,
   "file": "12164539222.jpg",
-  "webp": "12164539222.webp"
+  "thumb": "12164539222-thumb.webp",
+  "webp": "12164539222.webp",
+  "webp_uncropped": true
  },
  "12164539255": {
   "asset": "3012924012",
+  "auto_focus": [
+   47,
+   52
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 8,
   "file": "12164539255.jpg",
-  "webp": "12164539255.webp"
+  "thumb": "12164539255-thumb.webp",
+  "webp": "12164539255.webp",
+  "webp_uncropped": true
  },
  "12164539378": {
   "asset": "3012924593",
+  "auto_focus": [
+   28,
+   21
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164539378.jpg",
-  "webp": "12164539378.webp"
+  "thumb": "12164539378-thumb.webp",
+  "webp": "12164539378.webp",
+  "webp_uncropped": true
  },
  "12164539396": {
   "asset": "3012924313",
+  "auto_focus": [
+   50,
+   32
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164539396.jpg",
-  "webp": "12164539396.webp"
+  "thumb": "12164539396-thumb.webp",
+  "webp": "12164539396.webp",
+  "webp_uncropped": true
  },
  "12164539402": {
   "asset": "3012923707",
+  "auto_focus": [
+   61,
+   34
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 2,
   "file": "12164539402.jpg",
-  "webp": "12164539402.webp"
+  "thumb": "12164539402-thumb.webp",
+  "webp": "12164539402.webp",
+  "webp_uncropped": true
  },
  "12164539528": {
   "asset": "3012925083",
+  "auto_focus": [
+   42,
+   19
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164539528.jpg",
-  "webp": "12164539528.webp"
+  "thumb": "12164539528-thumb.webp",
+  "webp": "12164539528.webp",
+  "webp_uncropped": true
  },
  "12164553264": {
   "asset": "3012923570",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164553264.jpg",
-  "webp": "12164553264.webp"
+  "thumb": "12164553264-thumb.webp",
+  "webp": "12164553264.webp",
+  "webp_uncropped": true
  },
  "12164553301": {
   "asset": "3012923701",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164553301.jpg",
-  "webp": "12164553301.webp"
+  "thumb": "12164553301-thumb.webp",
+  "webp": "12164553301.webp",
+  "webp_uncropped": true
  },
  "12164553331": {
   "asset": "3012924661",
+  "auto_focus": [
+   43,
+   56
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164553331.jpg",
-  "webp": "12164553331.webp"
+  "thumb": "12164553331-thumb.webp",
+  "webp": "12164553331.webp",
+  "webp_uncropped": true
  },
  "12164553342": {
   "asset": "3012923997",
+  "auto_focus": [
+   51,
+   24
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164553342.jpg",
-  "webp": "12164553342.webp"
+  "thumb": "12164553342-thumb.webp",
+  "webp": "12164553342.webp",
+  "webp_uncropped": true
  },
  "12164556757": {
   "asset": "3012924003",
+  "auto_focus": [
+   53,
+   41
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164556757.jpg",
-  "webp": "12164556757.webp"
+  "thumb": "12164556757-thumb.webp",
+  "webp": "12164556757.webp",
+  "webp_uncropped": true
  },
  "12164556758": {
   "asset": "3012924257",
+  "auto_focus": [
+   52,
+   24
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 4,
   "file": "12164556758.jpg",
-  "webp": "12164556758.webp"
+  "thumb": "12164556758-thumb.webp",
+  "webp": "12164556758.webp",
+  "webp_uncropped": true
  },
  "12164556830": {
   "asset": "3012924128",
+  "auto_focus": [
+   64,
+   22
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 2,
   "file": "12164556830.jpg",
-  "webp": "12164556830.webp"
+  "thumb": "12164556830-thumb.webp",
+  "webp": "12164556830.webp",
+  "webp_uncropped": true
  },
  "12164556832": {
   "asset": "3012924563",
+  "auto_focus": [
+   36,
+   19
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164556832.jpg",
-  "webp": "12164556832.webp"
+  "thumb": "12164556832-thumb.webp",
+  "webp": "12164556832.webp",
+  "webp_uncropped": true
  },
  "12164556847": {
   "asset": "3012924615",
+  "auto_focus": [
+   57,
+   26
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164556847.jpg",
-  "webp": "12164556847.webp"
+  "thumb": "12164556847-thumb.webp",
+  "webp": "12164556847.webp",
+  "webp_uncropped": true
  },
  "12164556851": {
   "asset": "3012924855",
+  "auto_focus": [
+   48,
+   39
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 2,
   "file": "12164556851.jpg",
-  "webp": "12164556851.webp"
+  "thumb": "12164556851-thumb.webp",
+  "webp": "12164556851.webp",
+  "webp_uncropped": true
  },
  "12164560859": {
   "asset": "3012923862",
+  "auto_focus": [
+   43,
+   24
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164560859.jpg",
-  "webp": "12164560859.webp"
+  "thumb": "12164560859-thumb.webp",
+  "webp": "12164560859.webp",
+  "webp_uncropped": true
  },
  "12164560864": {
   "asset": "3012924469",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164560864.jpg",
-  "webp": "12164560864.webp"
+  "thumb": "12164560864-thumb.webp",
+  "webp": "12164560864.webp",
+  "webp_uncropped": true
  },
  "12164560865": {
   "asset": "3012924509",
+  "auto_focus": [
+   53,
+   15
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164560865.jpg",
-  "webp": "12164560865.webp"
+  "thumb": "12164560865-thumb.webp",
+  "webp": "12164560865.webp",
+  "webp_uncropped": true
  },
  "12164560877": {
   "asset": "3012924672",
+  "auto_focus": [
+   49,
+   33
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 6,
   "file": "12164560877.jpg",
-  "webp": "12164560877.webp"
+  "thumb": "12164560877-thumb.webp",
+  "webp": "12164560877.webp",
+  "webp_uncropped": true
  },
  "12164560996": {
   "asset": "3012924238",
+  "auto_focus": [
+   54,
+   13
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164560996.jpg",
-  "webp": "12164560996.webp"
+  "thumb": "12164560996-thumb.webp",
+  "webp": "12164560996.webp",
+  "webp_uncropped": true
  },
  "12164561040": {
   "asset": "3012924801",
+  "auto_focus": [
+   39,
+   28
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164561040.jpg",
-  "webp": "12164561040.webp"
+  "thumb": "12164561040-thumb.webp",
+  "webp": "12164561040.webp",
+  "webp_uncropped": true
  },
  "12164563940": {
   "asset": "3012924774",
+  "auto_focus": [
+   54,
+   32
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 3,
   "file": "12164563940.jpg",
-  "webp": "12164563940.webp"
+  "thumb": "12164563940-thumb.webp",
+  "webp": "12164563940.webp",
+  "webp_uncropped": true
  },
  "12164564013": {
   "asset": "3012924196",
+  "auto_focus": [
+   61,
+   49
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164564013.jpg",
-  "webp": "12164564013.webp"
+  "thumb": "12164564013-thumb.webp",
+  "webp": "12164564013.webp",
+  "webp_uncropped": true
  },
  "12164564042": {
   "asset": "3012923584",
+  "auto_focus": [
+   49,
+   15
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164564042.jpg",
-  "webp": "12164564042.webp"
+  "thumb": "12164564042-thumb.webp",
+  "webp": "12164564042.webp",
+  "webp_uncropped": true
  },
  "12164564073": {
   "asset": "3012923715",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164564073.jpg",
-  "webp": "12164564073.webp"
+  "thumb": "12164564073-thumb.webp",
+  "webp": "12164564073.webp",
+  "webp_uncropped": true
  },
  "12164564098": {
   "asset": "3012924723",
+  "auto_focus": [
+   65,
+   29
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164564098.jpg",
-  "webp": "12164564098.webp"
+  "thumb": "12164564098-thumb.webp",
+  "webp": "12164564098.webp",
+  "webp_uncropped": true
  },
  "12164564130": {
   "asset": "3012924353",
+  "auto_focus": [
+   55,
+   31
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 6,
   "file": "12164564130.jpg",
-  "webp": "12164564130.webp"
+  "thumb": "12164564130-thumb.webp",
+  "webp": "12164564130.webp",
+  "webp_uncropped": true
  },
  "12164581122": {
   "asset": "3012923722",
+  "auto_focus": [
+   51,
+   34
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164581122.jpg",
-  "webp": "12164581122.webp"
+  "thumb": "12164581122-thumb.webp",
+  "webp": "12164581122.webp",
+  "webp_uncropped": true
  },
  "12164581208": {
   "asset": "3012924324",
+  "auto_focus": [
+   47,
+   45
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 13,
   "file": "12164581208.jpg",
-  "webp": "12164581208.webp"
+  "thumb": "12164581208-thumb.webp",
+  "webp": "12164581208.webp",
+  "webp_uncropped": true
  },
  "12164581238": {
   "asset": "3012924478",
+  "auto_focus": [
+   49,
+   24
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 6,
   "file": "12164581238.jpg",
-  "webp": "12164581238.webp"
+  "thumb": "12164581238-thumb.webp",
+  "webp": "12164581238.webp",
+  "webp_uncropped": true
  },
  "12164581279": {
   "asset": "3012924812",
+  "auto_focus": [
+   52,
+   23
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 6,
   "file": "12164581279.jpg",
-  "webp": "12164581279.webp"
+  "thumb": "12164581279-thumb.webp",
+  "webp": "12164581279.webp",
+  "webp_uncropped": true
  },
  "12164581313": {
   "asset": "3012923936",
+  "auto_focus": [
+   48,
+   17
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 1,
   "file": "12164581313.jpg",
-  "webp": "12164581313.webp"
+  "thumb": "12164581313-thumb.webp",
+  "webp": "12164581313.webp",
+  "webp_uncropped": true
  },
  "12164581330": {
   "asset": "3012924687",
+  "auto_focus": [
+   49,
+   59
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 20,
   "file": "12164581330.jpg",
-  "webp": "12164581330.webp"
+  "thumb": "12164581330-thumb.webp",
+  "webp": "12164581330.webp",
+  "webp_uncropped": true
  },
  "12164581335": {
   "asset": "3012924724",
+  "auto_focus": [
+   56,
+   34
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 5,
   "file": "12164581335.jpg",
-  "webp": "12164581335.webp"
+  "thumb": "12164581335-thumb.webp",
+  "webp": "12164581335.webp",
+  "webp_uncropped": true
  },
  "12164581350": {
   "asset": "3012923641",
+  "auto_focus_kind": "default",
   "column": "photo_band",
+  "faces": 0,
   "file": "12164581350.jpg",
-  "webp": "12164581350.webp"
+  "thumb": "12164581350-thumb.webp",
+  "webp": "12164581350.webp",
+  "webp_uncropped": true
  },
  "12164581358": {
   "asset": "3012924109",
+  "auto_focus": [
+   48,
+   24
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 8,
   "file": "12164581358.jpg",
-  "webp": "12164581358.webp"
+  "thumb": "12164581358-thumb.webp",
+  "webp": "12164581358.webp",
+  "webp_uncropped": true
  },
  "12164581376": {
   "asset": "3012923572",
+  "auto_focus": [
+   54,
+   50
+  ],
+  "auto_focus_kind": "face",
   "column": "photo_band",
+  "faces": 4,
   "file": "12164581376.jpg",
-  "webp": "12164581376.webp"
+  "thumb": "12164581376-thumb.webp",
+  "webp": "12164581376.webp",
+  "webp_uncropped": true
  }
 }

@@ -26,7 +26,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JSON_FILES = ["data/schedule.json", "data/artists.json", "locations.json", "feed.config.json", "assets/poster-routes.json"]
+JSON_FILES = ["data/schedule.json", "data/artists.json", "data/photo-focus.json", "locations.json", "feed.config.json", "assets/poster-routes.json"]
 PAGES = ["lineup.html", "itinerary.html", "planner.html", "print.html", "common.js", "plan.js", "card.js", "artist.js"]  # common.js injects the brand bar
 PHOTO_MAX_BYTES = 250 * 1024  # artist photos are resized to ~150 KB by build_feed.py; warn well above that
 EMBARGOED_EDITIONS = ["2027"]  # must keep public_from = null until the lineup is announced
@@ -138,7 +138,7 @@ def check_json():
             for kind, url in (a.get("links") or {}).items():
                 if not str(url).lower().startswith(("http://", "https://")):
                     problems.append("%s: %s link is not http(s): %r" % (a.get("name", aid), kind, url))
-            for field in ("photo", "photo_webp"):
+            for field in ("photo", "photo_webp", "photo_thumb"):
                 photo = a.get(field) or ""
                 if not photo:
                     continue
@@ -153,6 +153,14 @@ def check_json():
                         problems.append("%s: %s %s is missing (re-run the sync)" % (a.get("name", aid), field, disk_photo))
                     elif os.path.getsize(full_photo) > PHOTO_MAX_BYTES:
                         big.append("%s (%d KB)" % (disk_photo, os.path.getsize(full_photo) // 1024))
+            focus = a.get("focus")
+            if focus is not None:
+                if (not isinstance(focus, list) or len(focus) != 2 or
+                        not all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in focus)):
+                    problems.append("%s: invalid focus %r (expected [x, y] in 0..100)" % (a.get("name", aid), focus))
+            focus_src = a.get("focus_src")
+            if focus_src is not None and focus_src not in ("manual", "face", "default"):
+                problems.append("%s: invalid focus_src %r" % (a.get("name", aid), focus_src))
         for msg in problems:
             fail("artists: " + msg)
         for msg in big:
